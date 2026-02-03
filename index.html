@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jueguito de San Valentín</title>
+  <style>
+    :root {
+      --pink: #ff8fb7;
+      --pink-dark: #ff6fa2;
+      --cream: #fff6e9;
+      --sky: #cfe9ff;
+      --text: #4b2e39;
+      --card: #ffffff;
+      --shadow: 0 10px 30px rgba(255, 143, 183, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Comic Sans MS", "Nunito", "Trebuchet MS", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--cream), var(--sky));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    .pattern {
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255, 182, 211, 0.35) 15%, transparent 16%),
+        radial-gradient(circle, rgba(255, 214, 166, 0.35) 15%, transparent 16%),
+        radial-gradient(circle, rgba(203, 238, 255, 0.35) 15%, transparent 16%);
+      background-size: 90px 90px;
+      background-position: 0 0, 45px 45px, 20px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      width: min(920px, 100%);
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      padding: 32px;
+      position: relative;
+      z-index: 1;
+      min-height: 620px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen {
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    h1, h2 {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(32px, 4vw, 48px);
+    }
+
+    h2 {
+      font-size: clamp(24px, 3vw, 36px);
+    }
+
+    .subtitle {
+      font-size: 18px;
+      max-width: 520px;
+    }
+
+    .btn {
+      border: none;
+      background: var(--pink);
+      color: white;
+      padding: 14px 32px;
+      border-radius: 999px;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 111, 162, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 26px rgba(255, 111, 162, 0.4);
+    }
+
+    .btn.pulse {
+      animation: pulse 1.6s infinite;
+    }
+
+    .character {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .character-card {
+      background: var(--card);
+      padding: 24px;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      font-size: 80px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .tag {
+      background: #ffe3ef;
+      color: #c24c77;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+
+    .levels {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      width: 100%;
+    }
+
+    .card {
+      background: white;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 2px dashed rgba(255, 143, 183, 0.5);
+      border-radius: 24px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover::after {
+      opacity: 1;
+    }
+
+    .card h3 {
+      margin: 8px 0;
+    }
+
+    .card .btn {
+      margin-top: 12px;
+      width: 100%;
+    }
+
+    .message {
+      background: rgba(255, 238, 244, 0.75);
+      border-radius: 20px;
+      padding: 18px;
+      max-width: 560px;
+      font-size: 18px;
+    }
+
+    .progress {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffd1e2;
+    }
+
+    .dot.active {
+      background: #ff6fa2;
+    }
+
+    .final-buttons {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn.no {
+      background: #ffd1e2;
+      color: #aa4d6d;
+      padding: 10px 18px;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .floating-hearts {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .floating-hearts.active {
+      opacity: 1;
+    }
+
+    .floating-hearts span {
+      position: absolute;
+      animation: floatUp 2.5s ease-in-out infinite;
+      font-size: 24px;
+    }
+
+    .floating-hearts span:nth-child(1) { left: 20%; animation-delay: 0s; }
+    .floating-hearts span:nth-child(2) { left: 50%; animation-delay: 0.4s; }
+    .floating-hearts span:nth-child(3) { left: 70%; animation-delay: 0.8s; }
+
+    .hide {
+      display: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(40px); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-60px); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="pattern"></div>
+  <main class="app">
+    <div class="floating-hearts" id="floatingHearts">
+      <span>💗</span>
+      <span>🐱</span>
+      <span>💞</span>
+    </div>
+
+    <section class="screen active" id="screen-start">
+      <h1>✨ A Special Game for You ✨</h1>
+      <p class="subtitle">Un jueguito de San Valentín lleno de gatitos, corazoncitos y dibujitos tiernos.</p>
+      <button class="btn pulse" data-next="screen-character">▶️ START</button>
+    </section>
+
+    <section class="screen" id="screen-character">
+      <h2>Choose your character</h2>
+      <div class="character">
+        <div class="character-card">
+          <div class="avatar">👧🏻🐱</div>
+          <strong>La protagonista</strong>
+          <span class="tag">The only one</span>
+          <p>Mi personaje favorito, con su gatito y corazones.</p>
+          <button class="btn" data-next="screen-levels">Select</button>
+        </div>
+        <div class="character-card">
+          <div class="avatar">💖✨</div>
+          <strong>Detalles cute</strong>
+          <p>Gatito acompañante, estrellitas y corazones por todas partes.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-levels">
+      <h2>Choose a level</h2>
+      <div class="levels">
+        <div class="card">
+          <div class="avatar">🐱</div>
+          <h3>Carta 1</h3>
+          <p>I like you 💘</p>
+          <button class="btn" data-next="screen-level1">Jugar</button>
+        </div>
+        <div class="card">
+          <div class="avatar">🐾</div>
+          <h3>Carta 2</h3>
+          <p>I love spending time with you 🌸</p>
+          <button class="btn" data-next="screen-level2">Jugar</button>
+        </div>
+        <div class="card">
+          <div class="avatar">💗</div>
+          <h3>Carta 3</h3>
+          <p>There’s something I want to ask you…</p>
+          <button class="btn" data-next="screen-level3">Jugar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-level1">
+      <h2>Nivel 1 – Carta 1</h2>
+      <div class="message">🐱 Tú me haces sonreír cada día. I like you mucho. 💖</div>
+      <div class="progress">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <button class="btn" data-next="screen-levels" data-effect="sparkle">✔️ Completar</button>
+    </section>
+
+    <section class="screen" id="screen-level2">
+      <h2>Nivel 2 – Carta 2</h2>
+      <div class="message">🐾 Me encanta pasar tiempo contigo. You’re special to me. 💞</div>
+      <div class="progress">
+        <span class="dot active"></span>
+        <span class="dot active"></span>
+        <span class="dot"></span>
+      </div>
+      <button class="btn" data-next="screen-levels" data-effect="hearts">🎉 Completar</button>
+    </section>
+
+    <section class="screen" id="screen-level3">
+      <h2>Nivel 3 – Carta 3</h2>
+      <div class="message">💗 Hay algo que quiero preguntarte… ¿Estás lista?</div>
+      <div class="progress">
+        <span class="dot active"></span>
+        <span class="dot active"></span>
+        <span class="dot active"></span>
+      </div>
+      <button class="btn" data-next="screen-final" data-effect="hearts">🔓 Desbloquear final</button>
+    </section>
+
+    <section class="screen" id="screen-final">
+      <h2>Will you be my Valentine?</h2>
+      <div class="final-buttons">
+        <button class="btn" id="yesBtn">❤️ YES</button>
+        <button class="btn no" id="noBtn">NO</button>
+      </div>
+      <p class="subtitle">El botón NO es tímido y se mueve, pero el YES es gigante y feliz.</p>
+    </section>
+
+    <section class="screen" id="screen-happy">
+      <h2>I knew you’d say yes 🥰</h2>
+      <p class="message">Happy Valentine’s Day. Gatitos celebrando y corazoncitos por todas partes.</p>
+      <div class="avatar">🐱🎉💗</div>
+      <button class="btn" data-next="screen-start">Volver al inicio</button>
+    </section>
+  </main>
+
+  <script>
+    const screens = document.querySelectorAll('.screen');
+    const hearts = document.getElementById('floatingHearts');
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+
+    const showScreen = (id) => {
+      screens.forEach((screen) => {
+        screen.classList.toggle('active', screen.id === id);
+      });
+    };
+
+    document.querySelectorAll('[data-next]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const next = button.dataset.next;
+        const effect = button.dataset.effect;
+        if (effect) {
+          hearts.classList.add('active');
+          setTimeout(() => hearts.classList.remove('active'), 1200);
+        }
+        showScreen(next);
+      });
+    });
+
+    noBtn.addEventListener('mouseenter', () => {
+      const offsetX = Math.random() * 140 - 70;
+      const offsetY = Math.random() * 80 - 40;
+      noBtn.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+    });
+
+    yesBtn.addEventListener('click', () => {
+      hearts.classList.add('active');
+      setTimeout(() => hearts.classList.remove('active'), 1500);
+      showScreen('screen-happy');
+    });
+  </script>
+</body>
+</html>
